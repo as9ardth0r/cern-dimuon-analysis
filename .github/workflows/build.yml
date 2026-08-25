@@ -1,0 +1,39 @@
+name: Test and analyze
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer les dépendances
+        run: pip install -e . -r requirements.txt
+      - name: Tests (données réelles embarquées en fixture)
+        run: pytest tests/ -v
+
+  full-analysis:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer les dépendances
+        run: pip install -e . -r requirements.txt
+      - name: Télécharger le jeu de données réel
+        run: python scripts/download_data.py
+      - name: Lancer l'analyse complète
+        run: python scripts/run_analysis.py
+      - name: Publier le spectre généré
+        uses: actions/upload-artifact@v4
+        with:
+          name: dimuon-spectrum
+          path: figures/dimuon_spectrum.png

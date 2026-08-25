@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# jeu de données réel (15 Mo) — récupéré via scripts/download_data.py,
+# pas versionné (voir data/README.md)
+data/MuRun2010B.csv
+
+.DS_Store
